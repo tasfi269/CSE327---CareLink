@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/constants/colors.dart';
+import '../features/cart/screens/cart_screen.dart';
+import '../features/cart/services/cart_service.dart';
 
 class CareLinkAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onCartPressed;
@@ -61,19 +63,56 @@ class CareLinkAppBar extends StatelessWidget implements PreferredSizeWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Shopping cart with red badge
-              _buildIconButton(
-                icon: Icons.shopping_cart_outlined,
-                hasBadge: true,
-                onTap: onCartPressed ??
-                    () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Cart module assigned to team member.'),
-                          duration: Duration(seconds: 1),
+              // Shopping cart with live item count badge
+              ListenableBuilder(
+                listenable: CartService.instance,
+                builder: (context, _) {
+                  final count = CartService.instance.totalItemCount;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.shopping_cart_outlined,
+                          color: AppColors.textPrimary,
+                          size: 22,
                         ),
-                      );
-                    },
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onCartPressed ??
+                            () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const CartScreen(),
+                                ),
+                              );
+                            },
+                      ),
+                      if (count > 0)
+                        Positioned(
+                          right: 6,
+                          top: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4.5,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              count > 99 ? '99+' : '$count',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(width: 2),
 

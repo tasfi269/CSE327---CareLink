@@ -2,7 +2,7 @@
 
 > **Course:** CSE327 - Software Engineering  
 > **Project Scope:** Team Healthcare Platform  
-> **Feature Module (Section 2.7):** AI Health Assistant Chatbot & User Chat History Management  
+> **Feature Modules:** Section 2.7 AI Health Assistant Chatbot & Chat History Management + Cart & Checkout Module  
 > **Student:** Md. Tayasshuk Imam (ID: 2411600042)  
 > **Repository:** [https://github.com/tasfi269/CSE327---CareLink](https://github.com/tasfi269/CSE327---CareLink)
 
@@ -31,10 +31,17 @@ CSE327---CareLink/
 ├── frontend/                   # Flutter Mobile Application
 │   ├── lib/
 │   │   ├── core/constants/     # CareLink official brand colors & typography
-│   │   ├── features/ai_assistant/ # Chat screen, bubbles, suggestion chips, prescription cards
+│   │   ├── features/
+│   │   │   ├── ai_assistant/   # Chat screen, bubbles, suggestion chips, prescription cards
+│   │   │   └── cart/           # Self-contained Cart & Checkout module (ready for team merge)
+│   │   │       ├── cart_module.dart
+│   │   │       ├── models/     # CartItem & CartOrderReceipt
+│   │   │       ├── services/   # CartService (quantities, promos, free delivery, checkout)
+│   │   │       ├── screens/    # CartScreen & OrderSuccessScreen
+│   │   │       └── widgets/    # Item cards, Note, Promo bar, Summary, Trust badges, Recommendations
 │   │   ├── models/             # ChatMessage, MedicineItem, and ChatSessionSummary data models
 │   │   ├── services/           # AIChatService (Handles live Django API & offline fallback)
-│   │   └── widgets/            # CareLink AppBar, Bottom Navigation
+│   │   └── widgets/            # CareLink AppBar (with live Cart badge), Bottom Navigation
 │   └── assets/images/          # Official CareLink logos, icons, and brand guidelines
 │
 └── backend/                    # Django REST API & AI Backend
@@ -210,6 +217,33 @@ flutter pub get
 | **AI Chat API Endpoint** | `http://localhost:8000/api/ai-chat/` | REST (POST) | Endpoint for mobile queries, session continuity, and prescription images |
 | **Patient Sessions API** | `http://localhost:8000/api/ai-chat/sessions/?user_id=...` | REST (GET, DEL) | List and delete past consultation sessions for a patient |
 | **User History API** | `http://localhost:8000/api/ai-chat/history/?user_id=...` | REST (GET, DEL) | User and session-specific conversation retrieval and deletion |
+
+---
+
+## 🛒 Cart Module & Teammate Merge Guide
+
+The Cart feature is built as a **self-contained module** under `frontend/lib/features/cart/` so the team member handling the final project merge can drop it in cleanly:
+
+### Included Features
+- **High-Contrast Item Cards:** Medicine/product name, generic name, pack info, `In Stock` badge, `Rx Required` badge, `View Details >` bottom sheet, unit price, `− / +` quantity stepper, line subtotal, and delete action.
+- **Customer Note & Promo Codes:** Optional delivery note (`Add a Note`) and promo code bar (`CARELINK10` for 10% off, `HEALTH50` for `৳ 50` off).
+- **Order Summary & Free Delivery Progress:** Live item count, delivery fee (`৳ 50`, free above `৳ 500`), total amount, and dynamic progress banner.
+- **Trust Badges & Recommendations:** `Secure Payment` and `Fast Delivery` cards, plus a `You May Also Need` horizontal carousel with wishlist heart toggle and `Add to Cart`.
+- **Checkout & Receipt:** Delivery address, payment method picker (`Cash on Delivery`, `bKash / Mobile Banking`, `Credit / Debit Card`), and `OrderSuccessScreen` receipt.
+
+### How to Merge Into the Final Team App
+1. Copy the folder `frontend/lib/features/cart/` into the final Flutter project's `lib/features/cart/`.
+2. Update the color import in the cart files if your merged theme uses a different colors file (currently imports `core/constants/colors.dart`).
+3. Import the barrel file and navigate to `CartScreen`:
+   ```dart
+   import 'features/cart/cart_module.dart';
+
+   Navigator.push(
+     context,
+     MaterialPageRoute(builder: (_) => const CartScreen()),
+   );
+   ```
+4. *(Optional)* Add items from any Medicines or Labs page using `CartService.instance.addItem(...)` and listen to `CartService.instance.totalItemCount` for a live cart badge.
 
 ---
 
